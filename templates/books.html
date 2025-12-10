@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Books</title>
+</head>
+<body>
+    <h2>Welcome, {{ session.user_name }}</h2>
+
+    <a href="/logout">Logout</a>
+    {% if session.user_role == 'admin' %}
+        | <a href="/books/add">Add New Book</a>
+    {% endif %}
+
+    <h3>Available Books</h3>
+
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <th>Book ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Year</th>
+            <th>Available</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for book in books %}
+        <tr>
+            <td>{{ book.id }}</td>
+            <td>{{ book.book_id }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.year }}</td>
+            <td>{{ "Yes" if book.available else "No" }}</td>
+            <td>
+                {% if session.user_role == 'admin' %}
+                    <a href="/books/edit/{{ book.id }}">Edit</a>
+                    <form action="/books/delete/{{ book.id }}" method="POST" style="display:inline;">
+                        <button type="submit">Delete</button>
+                    </form>
+                {% else %}
+                    {% if book.available %}
+                        <form action="/books/borrow/{{ book.id }}" method="POST">
+                            <button type="submit">Borrow</button>
+                        </form>
+                    {% else %}
+                        Borrowed
+                    {% endif %}
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if session.user_role != 'admin' %}
+    <h3>My Borrowed Books</h3>
+
+    <table border="1">
+        <tr>
+            <th>Book ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Borrowed At</th>
+            <th>Action</th>
+        </tr>
+
+        {% for book in borrowed_books %}
+        <tr>
+            <td>{{ book.book_id }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.borrowed_at }}</td>
+            <td>
+                <form action="/books/return/{{ book.id }}" method="POST">
+                    <button type="submit">Return</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No borrowed books</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+</body>
+</html>
